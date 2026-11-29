@@ -84,6 +84,31 @@
       gap: 1rem;
     }
 
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .hamburger-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+      transition: all 0.2s ease;
+    }
+
+    .hamburger-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
     .brand {
       display: flex;
       align-items: center;
@@ -140,6 +165,74 @@
     .icon-btn:hover {
       border-color: var(--accent);
       color: var(--accent);
+    }
+
+    /* Hamburger Slide-Out Drawer Menu */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 300;
+    }
+
+    .nav-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 82vw;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
+      z-index: 350;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+    }
+
+    .nav-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0.85rem;
+      margin-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .nav-pill {
+      width: 100%;
+      padding: 0.78rem 1rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .nav-pill:hover {
+      background: var(--bg-input);
+      color: var(--text-primary);
+    }
+
+    .nav-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
     }
 
     /* Personal Account Dropdown */
@@ -332,33 +425,6 @@
       max-width: 1380px;
       margin: 0 auto;
       padding: 1.5rem;
-    }
-
-    .nav-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .nav-pill {
-      padding: 0.6rem 1.1rem;
-      border-radius: 10px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-card);
-      color: var(--text-secondary);
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .nav-pill.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
     }
 
     /* Clean Summary Cards */
@@ -694,11 +760,18 @@
 
   <!-- TOP HEADER BAR -->
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-logo">₱</div>
-      <div class="brand-text">
-        <h1>PESO budget</h1>
-        <span>powered by xian.jcn</span>
+    <div class="topbar-left">
+      <!-- Hamburger Menu Trigger Button (Visible When Logged In) -->
+      <button id="hamburgerMenuBtn" class="hamburger-btn hidden" onclick="toggleNavDrawer()" title="Open Navigation Menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <div class="brand">
+        <div class="brand-logo">₱</div>
+        <div class="brand-text">
+          <h1>PESO budget</h1>
+          <span>powered by xian.jcn</span>
+        </div>
       </div>
     </div>
 
@@ -739,12 +812,45 @@
     </div>
   </header>
 
+  <!-- HAMBURGER SLIDE-OUT NAVBAR MENU -->
+  <div id="navDrawerBackdrop" class="drawer-backdrop hidden" onclick="closeNavDrawer()"></div>
+  <aside id="navDrawer" class="nav-drawer">
+    <div class="drawer-header">
+      <div style="display:flex; align-items:center; gap:0.55rem;">
+        <div class="brand-logo" style="width:32px; height:32px; font-size:1rem;">₱</div>
+        <div>
+          <strong style="font-size:0.95rem; display:block;">PESO budget</strong>
+          <small style="font-size:0.68rem; color:var(--accent);">Navigation Menu</small>
+        </div>
+      </div>
+      <button class="icon-btn" style="padding:0.4rem 0.65rem;" onclick="closeNavDrawer()" title="Close Menu">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <button class="nav-pill active" id="pill-budgetView" onclick="switchMainView('budgetView')">
+      <i class="fa-solid fa-wallet"></i> Budget & Expense Entry
+    </button>
+    <button class="nav-pill" id="pill-analyticsView" onclick="switchMainView('analyticsView')">
+      <i class="fa-solid fa-chart-line"></i> Analytics & Graphs
+    </button>
+    <button class="nav-pill" id="pill-transactionsView" onclick="switchMainView('transactionsView')">
+      <i class="fa-solid fa-list-check"></i> Transactions & Budget Logs
+    </button>
+    <button class="nav-pill" id="pill-messagesView" onclick="switchMainView('messagesView')">
+      <i class="fa-solid fa-envelope"></i> Messages
+    </button>
+    <button class="nav-pill hidden" id="pill-adminView" onclick="switchMainView('adminView')">
+      <i class="fa-solid fa-user-shield"></i> Admin Control Panel
+    </button>
+  </aside>
+
   <!-- AUTHENTICATION VIEW -->
   <section id="authSection" class="auth-container">
     <div class="auth-card">
       <div style="text-align:center; margin-bottom:1.25rem;">
         <h2 style="font-size:1.35rem; font-weight:800;">Welcome to PESO budget</h2>
-        <p style="font-size:0.8rem; color:var(--text-secondary);"> powered by xian.jcn</p>
+        <p style="font-size:0.8rem; color:var(--text-secondary);">Smart Expense & Budget Tracker • powered by xian.jcn</p>
       </div>
 
       <div class="auth-tabs">
@@ -817,25 +923,6 @@
 
   <!-- MAIN APP DASHBOARD -->
   <main id="dashboardSection" class="main-container hidden">
-
-    <!-- SEPARATED NAVIGATION PILLS -->
-    <div class="nav-pills">
-      <button class="nav-pill active" id="pill-budgetView" onclick="switchMainView('budgetView')">
-        <i class="fa-solid fa-wallet"></i> Budget & Expense Entry
-      </button>
-      <button class="nav-pill" id="pill-analyticsView" onclick="switchMainView('analyticsView')">
-        <i class="fa-solid fa-chart-line"></i> Analytics & Graphs
-      </button>
-      <button class="nav-pill" id="pill-transactionsView" onclick="switchMainView('transactionsView')">
-        <i class="fa-solid fa-list-check"></i> Transactions & Budget Logs
-      </button>
-      <button class="nav-pill" id="pill-messagesView" onclick="switchMainView('messagesView')">
-        <i class="fa-solid fa-envelope"></i> Messages
-      </button>
-      <button class="nav-pill hidden" id="pill-adminView" onclick="switchMainView('adminView')">
-        <i class="fa-solid fa-user-shield"></i> Admin Control Panel
-      </button>
-    </div>
 
     <!-- ===================================================================
          VIEW 1: BUDGET & EXPENSE ENTRY (SEPARATED FROM ANALYTICS)
@@ -1348,8 +1435,8 @@
     // =========================================================================
     // SUPABASE CONFIGURATION (REPLACE WITH YOUR PROJECT URL & ANON PUBLIC KEY)
     // =========================================================================
-    const SUPABASE_URL = 'https://lqmgxkuxuqiaairilwsl.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_47sRSwno0bVZXTWL2a-87w_lXxKKMgA';
+    const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_PUBLIC_KEY';
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -1425,6 +1512,24 @@
       return new Date(sevenDaysAgo - now.getTimezoneOffset() * 60000).toISOString().split('T')[0];
     }
 
+    // HAMBURGER MENU DRAWER CONTROLS
+    function toggleNavDrawer() {
+      const drawer = document.getElementById('navDrawer');
+      const backdrop = document.getElementById('navDrawerBackdrop');
+      const isOpen = drawer.classList.contains('open');
+      if (isOpen) {
+        closeNavDrawer();
+      } else {
+        drawer.classList.add('open');
+        backdrop.classList.remove('hidden');
+      }
+    }
+
+    function closeNavDrawer() {
+      document.getElementById('navDrawer').classList.remove('open');
+      document.getElementById('navDrawerBackdrop').classList.add('hidden');
+    }
+
     // RESET ALL AUTH FORMS CLEANLY
     function resetAuthForms() {
       ['loginForm', 'registerForm', 'forgotForm'].forEach(id => {
@@ -1451,6 +1556,7 @@
     }
 
     function switchMainView(viewId) {
+      closeNavDrawer();
       ['budgetView', 'analyticsView', 'transactionsView', 'messagesView', 'adminView'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
         const pill = document.getElementById('pill-' + id);
@@ -1576,6 +1682,7 @@
 
     async function handleLogout() {
       closeDropdown();
+      closeNavDrawer();
       if (realtimeChannel) {
         await sb.removeChannel(realtimeChannel);
         realtimeChannel = null;
@@ -1606,6 +1713,7 @@
 
       document.getElementById('dashboardSection').classList.add('hidden');
       document.getElementById('personalAccContainer').classList.add('hidden');
+      document.getElementById('hamburgerMenuBtn').classList.add('hidden');
       document.getElementById('pill-adminView').classList.add('hidden');
       document.getElementById('authSection').classList.remove('hidden');
       showToast('Signed out. Enter your credentials to log in again.');
@@ -1655,6 +1763,7 @@
       document.getElementById('authSection').classList.add('hidden');
       document.getElementById('dashboardSection').classList.remove('hidden');
       document.getElementById('personalAccContainer').classList.remove('hidden');
+      document.getElementById('hamburgerMenuBtn').classList.remove('hidden');
 
       document.getElementById('accDropName').textContent = profile.full_name;
       document.getElementById('accDropEmail').textContent = profile.email;
