@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PESO budget" />
   <title>PESO budget | powered by xian.jcn</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -91,6 +95,7 @@
     }
 
     .hamburger-btn {
+      position: relative;
       background: var(--bg-input);
       border: 1px solid var(--border-color);
       color: var(--text-primary);
@@ -107,6 +112,22 @@
     .hamburger-btn:hover {
       border-color: var(--accent);
       color: var(--accent);
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
     }
 
     .brand {
@@ -167,7 +188,7 @@
       color: var(--accent);
     }
 
-    /* Hamburger Slide-Out Drawer Menu */
+    /* Hamburger Slide-Out Navbar Menu */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -233,6 +254,16 @@
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
+    }
+
+    .pill-badge {
+      margin-left: auto;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 0.12rem 0.48rem;
+      border-radius: 999px;
     }
 
     /* Personal Account Dropdown */
@@ -636,6 +667,10 @@
       cursor: pointer;
       margin-bottom: 0.4rem;
       border: 1px solid transparent;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
     }
 
     .chat-user-item:hover, .chat-user-item.active {
@@ -764,6 +799,7 @@
       <!-- Hamburger Menu Trigger Button (Visible When Logged In) -->
       <button id="hamburgerMenuBtn" class="hamburger-btn hidden" onclick="toggleNavDrawer()" title="Open Navigation Menu">
         <i class="fa-solid fa-bars"></i>
+        <span id="hamburgerUnreadBadge" class="notif-dot hidden">0</span>
       </button>
 
       <div class="brand">
@@ -784,7 +820,7 @@
       <div id="personalAccContainer" class="account-wrapper hidden">
         <button id="personalAccBtn" class="icon-btn">
           <i class="fa-solid fa-user-circle"></i>
-          <span></span>
+          <span>Personal Acc</span>
           <i class="fa-solid fa-chevron-down" style="font-size:0.7rem;"></i>
         </button>
 
@@ -838,7 +874,9 @@
       <i class="fa-solid fa-list-check"></i> Transactions & Budget Logs
     </button>
     <button class="nav-pill" id="pill-messagesView" onclick="switchMainView('messagesView')">
-      <i class="fa-solid fa-envelope"></i> Messages
+      <i class="fa-solid fa-envelope"></i>
+      <span>Messages</span>
+      <span id="navMessagesUnreadBadge" class="pill-badge hidden">0</span>
     </button>
     <button class="nav-pill hidden" id="pill-adminView" onclick="switchMainView('adminView')">
       <i class="fa-solid fa-user-shield"></i> Admin Control Panel
@@ -856,7 +894,7 @@
       <div class="auth-tabs">
         <button class="auth-tab active" data-auth="loginForm" onclick="switchAuthTab('loginForm', this)">Login</button>
         <button class="auth-tab" data-auth="registerForm" onclick="switchAuthTab('registerForm', this)">Register</button>
-        <button class="auth-tab" data-auth="forgotForm" onclick="switchAuthTab('forgotForm', this)">Account Recovery</button>
+        <button class="auth-tab" data-auth="forgotForm" onclick="switchAuthTab('forgotForm', this)">Recovery Account</button>
       </div>
 
       <!-- LOGIN FORM -->
@@ -1205,13 +1243,19 @@
     </div>
 
     <!-- ===================================================================
-         VIEW 4: CLIENT <-> ADMIN MESSAGING
+         VIEW 4: CLIENT <-> ADMIN MESSAGING (24-HR AUTO-EXPIRY + DELETE)
          =================================================================== -->
     <div id="messagesView" class="hidden">
       <div class="card">
         <div class="card-header">
           <div class="card-title"><i class="fa-solid fa-comments" style="color:var(--accent);"></i> Direct Support & Admin Messaging</div>
-          <span class="badge badge-green">Live Chat</span>
+          <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <span class="badge badge-yellow"><i class="fa-solid fa-clock"></i> 24-Hr Auto-Delete</span>
+            <span class="badge badge-green">Live Chat</span>
+            <button class="btn btn-sm btn-danger" onclick="handleDeleteConversation()" title="Delete this conversation">
+              <i class="fa-solid fa-trash-can"></i> Delete Convo
+            </button>
+          </div>
         </div>
 
         <div class="chat-layout">
@@ -1305,7 +1349,7 @@
 
   </main>
 
-  <!-- PERSONAL ACCOUNT MODAL -->
+  <!-- PERSONAL ACCOUNT MODAL (WITH INSTALL APP TO SCREEN IN PROFILE SETTINGS) -->
   <div id="accountModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
@@ -1329,6 +1373,22 @@
           <input type="text" id="settingFullName" class="form-control" required />
         </div>
         <button type="submit" class="btn btn-primary">Save Settings</button>
+
+        <hr style="border:0; border-top:1px solid var(--border-color); margin:1.25rem 0;">
+
+        <!-- INSTALL TO HOME SCREEN SECTION -->
+        <div style="background:var(--bg-input); padding:1rem; border-radius:12px;">
+          <div style="display:flex; align-items:center; gap:0.55rem; margin-bottom:0.4rem;">
+            <i class="fa-solid fa-mobile-screen-button" style="color:var(--accent); font-size:1.1rem;"></i>
+            <strong style="font-size:0.9rem;">Install PESO budget on Screen</strong>
+          </div>
+          <p id="installHelperText" style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:0.85rem; line-height:1.45;">
+            Add PESO budget directly to your phone or desktop home screen for instant one-tap access.
+          </p>
+          <button type="button" id="installAppBtn" class="btn btn-info-full" onclick="handleInstallApp()">
+            <i class="fa-solid fa-download"></i> Install App on Screen
+          </button>
+        </div>
       </form>
     </div>
   </div>
@@ -1451,6 +1511,7 @@
     let allMessages = [];
     let activeChatClientId = null;
     let realtimeChannel = null;
+    let deferredInstallPrompt = null;
 
     let selectedAddBudgetPeriod = 'today';
     let activeViewTimeframe = 'today';
@@ -1459,6 +1520,54 @@
     let trendChartInstance = null;
     let categoryChartInstance = null;
     let paymentChartInstance = null;
+
+    // =========================================================================
+    // DYNAMIC PWA MANIFEST & INSTALL PROMPT CAPTURE
+    // =========================================================================
+    (function setupDynamicManifest() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#10b981"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="290" fill="#ffffff">₱</text></svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+      const manifest = {
+        name: 'PESO budget | powered by xian.jcn',
+        short_name: 'PESO budget',
+        start_url: window.location.href,
+        display: 'standalone',
+        background_color: '#090d16',
+        theme_color: '#10b981',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(blob);
+      document.head.appendChild(manifestLink);
+    })();
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    async function handleInstallApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          showToast('PESO budget installed on your screen!');
+        }
+        deferredInstallPrompt = null;
+      } else {
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        if (isIOS) {
+          showToast('On iPhone/iPad: Tap the Share button at the bottom and select "Add to Home Screen".');
+        } else {
+          showToast('Open your browser menu (⋮) and tap "Add to Home screen" or "Install app".');
+        }
+      }
+    }
 
     // THEME TOGGLE
     const savedTheme = localStorage.getItem('peso_theme') || 'dark';
@@ -1492,7 +1601,38 @@
       el.style.borderLeftColor = isError ? 'var(--danger)' : 'var(--accent)';
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 4000);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 4500);
+    }
+
+    function playNotifSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (_) {}
+    }
+
+    function triggerLiveBrowserNotification(title, body) {
+      playNotifSound();
+      if ('Notification' in window) {
+        if (Notification.permission === 'granted') {
+          new Notification(title, { body });
+        } else if (Notification.permission !== 'denied') {
+          Notification.requestPermission().then(perm => {
+            if (perm === 'granted') new Notification(title, { body });
+          });
+        }
+      }
     }
 
     function formatPeso(val) {
@@ -1567,7 +1707,9 @@
       if (activePill) activePill.classList.add('active');
 
       if (viewId === 'analyticsView') renderCharts();
-      if (viewId === 'messagesView') loadMessages();
+      if (viewId === 'messagesView') {
+        loadMessages().then(() => markActiveThreadAsRead());
+      }
       if (viewId === 'adminView' && currentProfile?.role === 'admin') loadAdminData();
     }
 
@@ -1759,6 +1901,10 @@
       }
 
       currentProfile = profile;
+
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
 
       document.getElementById('authSection').classList.add('hidden');
       document.getElementById('dashboardSection').classList.remove('hidden');
@@ -2195,18 +2341,67 @@
     }
 
     // =========================================================================
-    // CLIENT <-> ADMIN MESSAGING
+    // CLIENT <-> ADMIN MESSAGING (24-HR AUTO-EXPIRY + LIVE NOTIF + DELETE)
     // =========================================================================
     async function loadMessages() {
+      // Purge expired (> 24 hrs) messages from DB and filter locally
+      await sb.rpc('cleanup_expired_messages');
+
+      const cutoffTime = Date.now() - 24 * 60 * 60 * 1000;
       const { data, error } = await sb
         .from('messages')
         .select('*')
+        .gte('created_at', new Date(cutoffTime).toISOString())
         .order('created_at', { ascending: true });
 
       if (error) return;
-      allMessages = data || [];
+      allMessages = (data || []).filter(m => new Date(m.created_at).getTime() >= cutoffTime);
+      updateUnreadNotificationBadges();
       renderChatSidebar();
       renderChatMessages();
+    }
+
+    function updateUnreadNotificationBadges() {
+      if (!currentProfile) return;
+      const incomingRole = currentProfile.role === 'admin' ? 'client' : 'admin';
+      const unreadCount = allMessages.filter(m => m.sender_role === incomingRole && !m.is_read).length;
+
+      const hamBadge = document.getElementById('hamburgerUnreadBadge');
+      const navBadge = document.getElementById('navMessagesUnreadBadge');
+
+      if (unreadCount > 0) {
+        hamBadge.textContent = unreadCount;
+        hamBadge.classList.remove('hidden');
+        navBadge.textContent = unreadCount;
+        navBadge.classList.remove('hidden');
+      } else {
+        hamBadge.classList.add('hidden');
+        navBadge.classList.add('hidden');
+      }
+    }
+
+    async function markActiveThreadAsRead() {
+      if (!currentProfile || !activeChatClientId) return;
+      const incomingRole = currentProfile.role === 'admin' ? 'client' : 'admin';
+      const hasUnread = allMessages.some(
+        m => m.client_id === activeChatClientId && m.sender_role === incomingRole && !m.is_read
+      );
+      if (!hasUnread) return;
+
+      await sb
+        .from('messages')
+        .update({ is_read: true })
+        .eq('client_id', activeChatClientId)
+        .eq('sender_role', incomingRole)
+        .eq('is_read', false);
+
+      allMessages.forEach(m => {
+        if (m.client_id === activeChatClientId && m.sender_role === incomingRole) {
+          m.is_read = true;
+        }
+      });
+      updateUnreadNotificationBadges();
+      renderChatSidebar();
     }
 
     function renderChatSidebar() {
@@ -2216,19 +2411,29 @@
         if (!activeChatClientId && clients.length > 0) {
           activeChatClientId = clients[0].id;
         }
-        sidebar.innerHTML = `<div style="font-size:0.75rem; font-weight:700; color:var(--text-secondary); margin-bottom:0.5rem;">CLIENT CONVERSATIONS</div>` +
-          clients.map(c => `
-            <div class="chat-user-item ${c.id === activeChatClientId ? 'active' : ''}" onclick="selectChatClient('${c.id}')">
-              <strong style="font-size:0.85rem; display:block;">${escapeHtml(c.full_name)}</strong>
-              <small style="color:var(--text-secondary); font-size:0.74rem;">${escapeHtml(c.email)}</small>
-            </div>
-          `).join('');
+        sidebar.innerHTML = `<div style="font-size:0.75rem; font-weight:700; color:var(--text-secondary); margin-bottom:0.5rem;">CLIENT CONVERSATIONS (24H)</div>` +
+          clients.map(c => {
+            const unread = allMessages.filter(m => m.client_id === c.id && m.sender_role === 'client' && !m.is_read).length;
+            return `
+              <div class="chat-user-item ${c.id === activeChatClientId ? 'active' : ''}" onclick="selectChatClient('${c.id}')">
+                <div style="min-width:0;">
+                  <strong style="font-size:0.85rem; display:block; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(c.full_name)}</strong>
+                  <small style="color:var(--text-secondary); font-size:0.74rem; display:block; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(c.email)}</small>
+                </div>
+                ${unread > 0 ? `<span class="badge badge-red">${unread}</span>` : ''}
+              </div>
+            `;
+          }).join('');
       } else {
         activeChatClientId = currentProfile.id;
+        const unread = allMessages.filter(m => m.client_id === currentProfile.id && m.sender_role === 'admin' && !m.is_read).length;
         sidebar.innerHTML = `
           <div class="chat-user-item active">
-            <strong style="font-size:0.85rem; display:block;"><i class="fa-solid fa-headset"></i> PESO Budget Admin</strong>
-            <small style="color:var(--text-secondary); font-size:0.74rem;">Direct Support & Inquiries</small>
+            <div>
+              <strong style="font-size:0.85rem; display:block;"><i class="fa-solid fa-headset"></i> PESO Budget Admin</strong>
+              <small style="color:var(--text-secondary); font-size:0.74rem;">24-Hr Auto-Expiring Support</small>
+            </div>
+            ${unread > 0 ? `<span class="badge badge-red">${unread}</span>` : ''}
           </div>
         `;
       }
@@ -2238,6 +2443,7 @@
       activeChatClientId = clientId;
       renderChatSidebar();
       renderChatMessages();
+      markActiveThreadAsRead();
     }
 
     function renderChatMessages() {
@@ -2247,9 +2453,13 @@
         return;
       }
 
-      const thread = allMessages.filter(m => m.client_id === activeChatClientId);
+      const cutoffTime = Date.now() - 24 * 60 * 60 * 1000;
+      const thread = allMessages.filter(
+        m => m.client_id === activeChatClientId && new Date(m.created_at).getTime() >= cutoffTime
+      );
+
       if (thread.length === 0) {
-        box.innerHTML = `<div style="text-align:center; color:var(--text-secondary); margin-top:2rem;">No messages yet. Say hello!</div>`;
+        box.innerHTML = `<div style="text-align:center; color:var(--text-secondary); margin-top:2rem;">No active messages in the last 24 hours. Say hello!</div>`;
         return;
       }
 
@@ -2282,6 +2492,24 @@
       if (error) return showToast(error.message, true);
       input.value = '';
       await loadMessages();
+    }
+
+    async function handleDeleteConversation() {
+      if (!activeChatClientId) return;
+      if (!confirm('Delete this entire conversation permanently?')) return;
+
+      const { error } = await sb
+        .from('messages')
+        .delete()
+        .eq('client_id', activeChatClientId);
+
+      if (error) return showToast(error.message, true);
+
+      allMessages = allMessages.filter(m => m.client_id !== activeChatClientId);
+      updateUnreadNotificationBadges();
+      renderChatSidebar();
+      renderChatMessages();
+      showToast('Conversation deleted.');
     }
 
     // =========================================================================
@@ -2533,12 +2761,41 @@
       `).join('');
     }
 
+    // =========================================================================
+    // REALTIME LIVE NOTIFICATIONS FOR ADMIN & CLIENT MESSAGES
+    // =========================================================================
     function setupRealtimeSubscriptions() {
       if (realtimeChannel) {
         sb.removeChannel(realtimeChannel);
       }
       realtimeChannel = sb.channel('peso-realtime')
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => {
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, async (payload) => {
+          const newMsg = payload.new;
+          await loadMessages();
+
+          if (!currentProfile || !newMsg) return;
+
+          // Notify Admin when a Client sends a message
+          if (currentProfile.role === 'admin' && newMsg.sender_role === 'client') {
+            const notifText = `New message from ${newMsg.sender_email}: "${newMsg.content}"`;
+            showToast(notifText);
+            triggerLiveBrowserNotification('PESO budget • Client Message', notifText);
+            if (!document.getElementById('messagesView').classList.contains('hidden') && activeChatClientId === newMsg.client_id) {
+              markActiveThreadAsRead();
+            }
+          }
+
+          // Notify Client when Admin replies to their thread
+          if (currentProfile.role === 'client' && newMsg.client_id === currentProfile.id && newMsg.sender_role === 'admin') {
+            const notifText = `Admin replied: "${newMsg.content}"`;
+            showToast(notifText);
+            triggerLiveBrowserNotification('PESO budget • Admin Support', notifText);
+            if (!document.getElementById('messagesView').classList.contains('hidden')) {
+              markActiveThreadAsRead();
+            }
+          }
+        })
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' }, () => {
           loadMessages();
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'password_reset_requests' }, () => {
